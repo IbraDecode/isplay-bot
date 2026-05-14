@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ISPLAY Admin Panel</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0f0f0f;--bg2:#1a1a2e;--bg3:#16213e;--bg4:#222240;--surface:#1e1e30;--surface2:#252540;--primary:#e50914;--primary-hover:#ff1a25;--primary-dim:#e5091411;--text:#e8e8e8;--text2:#a0a0b0;--text3:#6c6c80;--border:#2a2a45;--border2:#3a3a55;--green:#22c55e;--green-bg:#22c55e11;--red:#ef4444;--red-bg:#ef444411;--yellow:#f59e0b;--yellow-bg:#f59e0b11;--blue:#3b82f6;--radius:10px;--radius-sm:6px;--shadow:0 2px 12px rgba(0,0,0,.4);--font:'Segoe UI',system-ui,-apple-system,sans-serif;--sidebar-w:240px}
+html,body{height:100%;font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;overflow:hidden}
+a{color:var(--primary);text-decoration:none}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--text3)}
+
+/* Login */
+#loginPage{display:flex;align-items:center;justify-content:center;min-height:100vh;background:radial-gradient(ellipse at center,var(--bg2),var(--bg));padding:20px}
+.login-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:40px;width:100%;max-width:400px;box-shadow:var(--shadow)}
+.login-card h1{font-size:24px;margin-bottom:4px;display:flex;align-items:center;gap:10px}
+.login-card h1 .logo{color:var(--primary)}
+.login-card .sub{color:var(--text2);font-size:13px;margin-bottom:24px}
+.login-card label{display:block;font-size:13px;color:var(--text2);margin-bottom:6px}
+.login-card input{width:100%;padding:10px 14px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-size:14px;outline:none;transition:border-color .2s}
+.login-card input:focus{border-color:var(--primary)}
+.login-card .form-group{margin-bottom:16px}
+.login-card .error{color:var(--red);font-size:13px;margin-top:8px;display:none}
+.login-card button{width:100%;padding:11px;background:var(--primary);color:#fff;border:none;border-radius:var(--radius-sm);font-size:15px;font-weight:600;cursor:pointer;transition:background .2s}
+.login-card button:hover{background:var(--primary-hover)}
+.login-card button:disabled{opacity:.6;cursor:not-allowed}
+
+/* App Layout */
+#app{display:none;height:100vh;overflow:hidden}
+.sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);background:var(--surface);border-right:1px solid var(--border);z-index:100;display:flex;flex-direction:column;transition:transform .3s}
+.sidebar-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.sidebar-header h2{font-size:18px;display:flex;align-items:center;gap:8px}
+.sidebar-header h2 span{color:var(--primary)}
+.sidebar-close{display:none;background:none;border:none;color:var(--text2);font-size:22px;cursor:pointer;padding:4px}
+.sidebar-nav{flex:1;overflow-y:auto;padding:8px 0}
+.nav-item{display:flex;align-items:center;gap:12px;padding:10px 20px;cursor:pointer;color:var(--text2);transition:all .15s;border-left:3px solid transparent;font-size:13px}
+.nav-item:hover{background:var(--bg2);color:var(--text)}
+.nav-item.active{background:var(--primary-dim);color:var(--primary);border-left-color:var(--primary);font-weight:600}
+.nav-item svg{width:18px;height:18px;flex-shrink:0}
+.sidebar-footer{padding:12px 20px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--text2)}
+.sidebar-footer button{background:none;border:none;color:var(--red);cursor:pointer;font-size:13px;display:flex;align-items:center;gap:6px}
+
+/* Main */
+.main{margin-left:var(--sidebar-w);height:100vh;display:flex;flex-direction:column}
+.main-header{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;border-bottom:1px solid var(--border);background:var(--surface);min-height:56px}
+.main-header .h-left{display:flex;align-items:center;gap:14px}
+.main-header .h-left h1{font-size:18px;font-weight:600}
+.hamburger{display:none;background:none;border:none;color:var(--text);cursor:pointer;padding:4px}
+.hamburger svg{width:22px;height:22px}
+.main-header .user-badge{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2)}
+.main-header .user-badge .avatar{width:30px;height:30px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;font-size:12px}
+.main-content{flex:1;overflow-y:auto;padding:24px}
+.page{display:none}
+.page.active{display:block}
+
+/* Stats */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:24px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px}
+.stat-card .stat-label{font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.stat-card .stat-value{font-size:26px;font-weight:700}
+.stat-card .stat-sub{font-size:12px;color:var(--text2);margin-top:4px}
+
+/* Cards */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:20px}
+.card h3{font-size:15px;font-weight:600;margin-bottom:12px;color:var(--text)}
+
+/* Tables */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+thead th{text-align:left;padding:10px 12px;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--text3);border-bottom:1px solid var(--border);font-weight:600}
+tbody td{padding:10px 12px;border-bottom:1px solid var(--border2);font-size:13px}
+tbody tr:nth-child(even){background:var(--bg2)}
+tbody tr:hover{background:var(--bg4)}
+.status-badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:11px;font-weight:600}
+.status-badge.active{background:var(--green-bg);color:var(--green)}
+.status-badge.inactive,.status-badge.revoked{background:var(--red-bg);color:var(--red)}
+.status-badge.pending{background:var(--yellow-bg);color:var(--yellow)}
+.status-badge.expiring{background:var(--yellow-bg);color:var(--yellow)}
+.status-badge.completed{background:var(--green-bg);color:var(--green)}
+.status-badge.failed{background:var(--red-bg);color:var(--red)}
+.status-badge.refunded{background:var(--blue);color:#fff}
+
+/* Pagination */
+.pagination{display:flex;align-items:center;gap:6px;justify-content:center;margin-top:16px}
+.pagination button{padding:6px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);cursor:pointer;font-size:13px;transition:all .15s}
+.pagination button:hover{background:var(--bg4);border-color:var(--primary)}
+.pagination button.active{background:var(--primary);border-color:var(--primary);color:#fff}
+.pagination button:disabled{opacity:.4;cursor:not-allowed}
+.pagination .page-info{color:var(--text2);font-size:13px;margin:0 8px}
+
+/* Search & Filters */
+.toolbar{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.toolbar input,.toolbar select{padding:8px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-size:13px;outline:none;transition:border-color .2s}
+.toolbar input:focus,.toolbar select:focus{border-color:var(--primary)}
+.toolbar input{min-width:200px}
+.toolbar button{padding:8px 16px;background:var(--primary);color:#fff;border:none;border-radius:var(--radius-sm);cursor:pointer;font-size:13px;font-weight:600;transition:background .2s}
+.toolbar button:hover{background:var(--primary-hover)}
+.toolbar button.secondary{background:var(--bg4);color:var(--text2)}
+.toolbar button.secondary:hover{background:var(--border2);color:var(--text)}
+
+/* Modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);width:100%;max-width:520px;max-height:85vh;overflow-y:auto;box-shadow:0 8px 40px rgba(0,0,0,.5)}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border)}
+.modal-header h3{font-size:16px;font-weight:600}
+.modal-close{background:none;border:none;color:var(--text2);font-size:20px;cursor:pointer;padding:4px}
+.modal-body{padding:20px}
+.modal-body label{display:block;font-size:13px;color:var(--text2);margin-bottom:4px;margin-top:12px}
+.modal-body label:first-child{margin-top:0}
+.modal-body input,.modal-body select,.modal-body textarea{width:100%;padding:9px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-size:13px;outline:none;transition:border-color .2s}
+.modal-body input:focus,.modal-body select:focus,.modal-body textarea:focus{border-color:var(--primary)}
+.modal-body textarea{resize:vertical;min-height:60px}
+.modal-body .row{display:flex;gap:12px}
+.modal-body .row > *{flex:1}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;padding:12px 20px;border-top:1px solid var(--border)}
+.modal-footer button{padding:8px 18px;border-radius:var(--radius-sm);font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;border:none}
+.modal-footer .btn-primary{background:var(--primary);color:#fff}
+.modal-footer .btn-primary:hover{background:var(--primary-hover)}
+.modal-footer .btn-secondary{background:var(--bg4);color:var(--text2)}
+.modal-footer .btn-secondary:hover{background:var(--border2);color:var(--text)}
+.modal-footer .btn-danger{background:var(--red);color:#fff}
+.modal-footer .btn-danger:hover{background:#dc2626}
+
+/* Provider Health */
+.providers-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.provider-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;transition:all .15s}
+.provider-card .p-name{font-size:13px;font-weight:600;margin-bottom:4px;display:flex;align-items:center;justify-content:space-between}
+.provider-card .p-indicator{width:10px;height:10px;border-radius:50%;display:inline-block;flex-shrink:0}
+.provider-card .p-indicator.green{background:var(--green);box-shadow:0 0 8px var(--green)}
+.provider-card .p-indicator.red{background:var(--red);box-shadow:0 0 8px var(--red)}
+.provider-card .p-indicator.yellow{background:var(--yellow);box-shadow:0 0 8px var(--yellow)}
+.provider-card .p-meta{font-size:11px;color:var(--text3);margin-top:6px}
+.provider-card .p-latency{font-size:11px;color:var(--text2);margin-top:2px}
+.provider-card .p-error{font-size:11px;color:var(--red);margin-top:2px;word-break:break-word}
+.provider-card .p-clear-btn{display:inline-block;margin-top:8px;padding:3px 10px;font-size:11px;background:var(--bg4);border:1px solid var(--border2);border-radius:4px;color:var(--text2);cursor:pointer;transition:all .15s}
+.provider-card .p-clear-btn:hover{background:var(--primary);border-color:var(--primary);color:#fff}
+
+/* Logs */
+.logs-container{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:16px;max-height:500px;overflow-y:auto;font-family:'Cascadia Code','Fira Code','Consolas',monospace;font-size:12px;line-height:1.7}
+.log-entry{padding:4px 0;border-bottom:1px solid var(--border2);display:flex;gap:8px}
+.log-entry:last-child{border-bottom:none}
+.log-entry .log-time{color:var(--text3);white-space:nowrap}
+.log-entry .log-msg{color:var(--text);word-break:break-word}
+.log-entry .log-lvl{font-weight:600;padding:0 4px;border-radius:3px;font-size:11px;text-transform:uppercase}
+.log-entry .log-lvl.error,.log-entry .log-lvl.fatal{color:var(--red)}
+.log-entry .log-lvl.warn{color:var(--yellow)}
+.log-entry .log-lvl.info{color:var(--blue)}
+
+/* Broadcast */
+.broadcast-form textarea{width:100%;padding:10px 14px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-size:13px;outline:none;min-height:100px;resize:vertical;transition:border-color .2s}
+.broadcast-form textarea:focus{border-color:var(--primary)}
+.broadcast-form .char-count{text-align:right;font-size:12px;color:var(--text3);margin-top:4px}
+.broadcast-form .btn-row{display:flex;gap:10px;margin-top:14px}
+.broadcast-form .btn-row button{padding:10px 24px;border-radius:var(--radius-sm);font-size:14px;font-weight:600;cursor:pointer;transition:all .15s;border:none}
+.broadcast-form .btn-send{background:var(--primary);color:#fff}
+.broadcast-form .btn-send:hover{background:var(--primary-hover)}
+.broadcast-form .btn-preview{background:var(--bg4);color:var(--text2)}
+.broadcast-form .btn-preview:hover{background:var(--border2);color:var(--text)}
+
+/* Analytics */
+.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+@media(max-width:900px){.chart-grid{grid-template-columns:1fr}}
+.chart-placeholder{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:20px;min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--text3);gap:12px}
+.chart-placeholder .chart-icon{opacity:.3}
+.chart-placeholder .chart-label{font-size:13px}
+.chart-bar{display:flex;align-items:flex-end;gap:6px;height:100px;width:100%;max-width:300px}
+.chart-bar-item{flex:1;background:var(--primary);border-radius:3px 3px 0 0;min-height:4px;opacity:.7;transition:opacity .2s}
+.chart-bar-item:hover{opacity:1}
+.chart-day{font-size:9px;color:var(--text3);text-align:center;margin-top:4px}
+
+/* Cache */
+.cache-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.cache-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;text-align:center}
+.cache-card .c-name{font-size:13px;font-weight:600;margin-bottom:6px}
+.cache-card .c-desc{font-size:11px;color:var(--text3);margin-bottom:8px}
+.cache-card button{width:100%;padding:6px;font-size:12px;background:var(--bg4);border:1px solid var(--border2);border-radius:4px;color:var(--text2);cursor:pointer;transition:all .15s}
+.cache-card button:hover{background:var(--primary);border-color:var(--primary);color:#fff}
+.cache-card .c-clear-all{background:var(--primary-dim);border-color:var(--primary);color:var(--primary)}
+.cache-card .c-clear-all:hover{background:var(--primary);color:#fff}
+
+/* User Detail */
+.user-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.user-detail-grid .detail-item{}
+.user-detail-grid .detail-item .d-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.3px}
+.user-detail-grid .detail-item .d-value{font-size:14px;font-weight:500;margin-top:2px}
+.user-detail-full{grid-column:1/-1}
+
+/* Toast */
+.toast-container{position:fixed;bottom:20px;right:20px;z-index:999;display:flex;flex-direction:column;gap:8px}
+.toast{padding:12px 18px;border-radius:var(--radius-sm);font-size:13px;color:#fff;animation:slideIn .3s;box-shadow:0 4px 20px rgba(0,0,0,.4);max-width:360px}
+.toast.success{background:var(--green)}
+.toast.error{background:var(--red)}
+.toast.info{background:var(--blue)}
+@keyframes slideIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+.toast.fadeout{animation:fadeOut .3s forwards}
+@keyframes fadeOut{to{opacity:0;transform:translateX(40px)}}
+
+/* Spinner */
+.spinner{width:32px;height:32px;border:3px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin .7s linear infinite;margin:40px auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-overlay{display:flex;align-items:center;justify-content:center;padding:40px}
+
+/* Overview section */
+.overview-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+@media(max-width:700px){.overview-grid{grid-template-columns:1fr}}
+.overview-list{list-style:none}
+.overview-list li{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border2);font-size:13px}
+.overview-list li span:first-child{color:var(--text2)}
+.overview-list li span:last-child{font-weight:500}
+
+/* Responsive */
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .sidebar-close{display:block}
+  .hamburger{display:block}
+  .main{margin-left:0}
+  .stats-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+  .providers-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+  .user-detail-grid{grid-template-columns:1fr}
+  .modal{max-width:100%;margin:10px}
+  .main-content{padding:16px}
+  .main-header{padding:10px 16px}
+  .toolbar input{min-width:140px}
+}
+@media(max-width:480px){
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .toolbar{flex-direction:column;align-items:stretch}
+  .toolbar input{min-width:0}
+}
+</style>
+</head>
+<body>
+<div id="loginPage">
+  <div class="login-card">
+    <h1><span class="logo">&#9654;</span> ISPLAY</h1>
+    <div class="sub">Admin Panel — Masukkan token JWT Anda</div>
+    <div class="form-group">
+      <label>JWT Token</label>
+      <input type="password" id="tokenInput" placeholder="eyJhbGciOiJIUzI1NiIs..." autocomplete="off">
+    </div>
+    <div class="error" id="loginError">Token tidak valid</div>
+    <button id="loginBtn" onclick="handleLogin()">Masuk</button>
+  </div>
+</div>
+
+<div id="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <h2><span>&#9654;</span> ISPLAY</h2>
+      <button class="sidebar-close" onclick="toggleSidebar()">&times;</button>
+    </div>
+    <nav class="sidebar-nav" id="sidebarNav"></nav>
+    <div class="sidebar-footer">
+      <span id="sidebarUser"></span>
+      <button onclick="handleLogout()">&#10140; Keluar</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="main-header">
+      <div class="h-left">
+        <button class="hamburger" onclick="toggleSidebar()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+        </button>
+        <h1 id="pageTitle">Dashboard</h1>
+      </div>
+      <div class="user-badge">
+        <span id="headerUser"></span>
+        <div class="avatar" id="headerAvatar">A</div>
+      </div>
+    </header>
+    <div class="main-content" id="mainContent">
+      <div id="pageDashboard" class="page active"></div>
+      <div id="pageUsers" class="page"></div>
+      <div id="pageVip" class="page"></div>
+      <div id="pagePayments" class="page"></div>
+      <div id="pageProviders" class="page"></div>
+      <div id="pageBroadcast" class="page"></div>
+      <div id="pageAnalytics" class="page"></div>
+      <div id="pageCache" class="page"></div>
+      <div id="pageLogs" class="page"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle">Modal</h3>
+      <button class="modal-close" onclick="closeModal()">&times;</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer" id="modalFooter"></div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+const API_BASE = '/api/admin';
+let TOKEN = localStorage.getItem('isplay_admin_token') || '';
+let currentPage = 'Dashboard';
+
+const NAV_ITEMS = [
+  { id:'Dashboard', label:'Dashboard', icon:'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0a1 1 0 01-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 01-1 1' },
+  { id:'Users', label:'Users', icon:'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z' },
+  { id:'Vip', label:'VIP Management', icon:'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z' },
+  { id:'Payments', label:'Payments', icon:'M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z' },
+  { id:'Providers', label:'Provider Health', icon:'M13 10V3L4 14h7v7l9-11h-7z' },
+  { id:'Broadcast', label:'Broadcast', icon:'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z' },
+  { id:'Analytics', label:'Analytics', icon:'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z' },
+  { id:'Cache', label:'Cache', icon:'M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15' },
+  { id:'Logs', label:'Error Logs', icon:'M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z' },
+];
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+function closeSidebarOnMobile() {
+  if(window.innerWidth <= 768) {
+    document.getElementById('sidebar').classList.remove('open');
+  }
+}
+
+function api(path, options = {}) {
+  const headers = { 'Content-Type': 'application/json' };
+  if(TOKEN) headers['Authorization'] = `Bearer ${TOKEN}`;
+  return fetch(`${API_BASE}${path}`, { ...options, headers })
+    .then(r => {
+      if(r.status === 401) { handleLogout(); throw new Error('Unauthorized'); }
+      if(!r.ok) return r.json().then(e => { throw new Error(e.error || e.message || `HTTP ${r.status}`); });
+      return r.json();
+    });
+}
+
+function toast(msg, type = 'info') {
+  const c = document.getElementById('toastContainer');
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.textContent = msg;
+  c.appendChild(el);
+  setTimeout(() => { el.classList.add('fadeout'); setTimeout(() => el.remove(), 300); }, 3500);
+}
+
+function formatDate(d) {
+  if(!d) return '-';
+  return new Date(d).toLocaleDateString('id-ID', { year:'numeric', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' });
+}
+
+function formatCurrency(n) {
+  return new Intl.NumberFormat('id-ID', { style:'currency', currency:'IDR', minimumFractionDigits:0 }).format(n || 0);
+}
+
+function handleLogin() {
+  const token = document.getElementById('tokenInput').value.trim();
+  if(!token) { document.getElementById('loginError').style.display = 'block'; return; }
+  document.getElementById('loginError').style.display = 'none';
+  document.getElementById('loginBtn').disabled = true;
+  TOKEN = token;
+  api('/dashboard').then(data => {
+    localStorage.setItem('isplay_admin_token', token);
+    TOKEN = token;
+    enterApp(data);
+  }).catch(err => {
+    document.getElementById('loginError').textContent = err.message || 'Token tidak valid';
+    document.getElementById('loginError').style.display = 'block';
+    TOKEN = '';
+    document.getElementById('loginBtn').disabled = false;
+  });
+}
+
+function enterApp(data) {
+  document.getElementById('loginPage').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  buildSidebar();
+  const user = data?.user || {};
+  document.getElementById('sidebarUser').textContent = user.username || 'Admin';
+  document.getElementById('headerUser').textContent = user.username || '';
+  document.getElementById('headerAvatar').textContent = (user.username || 'A')[0].toUpperCase();
+  navigate('Dashboard');
+}
+
+function handleLogout() {
+  localStorage.removeItem('isplay_admin_token');
+  TOKEN = '';
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('loginPage').style.display = 'flex';
+  document.getElementById('tokenInput').value = '';
+  document.getElementById('loginBtn').disabled = false;
+}
+
+function buildSidebar() {
+  const nav = document.getElementById('sidebarNav');
+  nav.innerHTML = NAV_ITEMS.map(item => `
+    <div class="nav-item" data-page="${item.id}" onclick="navigate('${item.id}')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="${item.icon}"/></svg>
+      ${item.label}
+    </div>
+  `).join('');
+}
+
+function navigate(pageId) {
+  currentPage = pageId;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const page = document.getElementById(`page${pageId}`);
+  if(page) page.classList.add('active');
+  const navItem = document.querySelector(`.nav-item[data-page="${pageId}"]`);
+  if(navItem) navItem.classList.add('active');
+  const label = NAV_ITEMS.find(n => n.id === pageId)?.label || pageId;
+  document.getElementById('pageTitle').textContent = label;
+  closeSidebarOnMobile();
+  loadPage(pageId);
+}
+
+function loadPage(pageId) {
+  const map = {
+    Dashboard: loadDashboard,
+    Users: loadUsers,
+    Vip: loadVip,
+    Payments: loadPayments,
+    Providers: loadProviders,
+    Broadcast: loadBroadcast,
+    Analytics: loadAnalytics,
+    Cache: loadCache,
+    Logs: loadLogs,
+  };
+  if(map[pageId]) map[pageId]();
+}
+
+function showLoading(container) {
+  container.innerHTML = '<div class="loading-overlay"><div class="spinner"></div></div>';
+}
+
+function loadDashboard() {
+  const el = document.getElementById('pageDashboard');
+  showLoading(el);
+  api('/dashboard').then(d => {
+    const data = d.data || d;
+    el.innerHTML = `
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Total Users</div><div class="stat-value">${data.totalUsers||0}</div><div class="stat-sub">${(data.newUsersToday||0)+' today'}</div></div>
+        <div class="stat-card"><div class="stat-label">Active VIP</div><div class="stat-value">${data.activeVip||0}</div><div class="stat-sub">${(data.vipExpiringSoon||0)+' expiring in 7d'}</div></div>
+        <div class="stat-card"><div class="stat-label">Revenue Today</div><div class="stat-value">${formatCurrency(data.revenueToday||0)}</div><div class="stat-sub">${formatCurrency(data.revenueWeek||0)+' week'}</div></div>
+        <div class="stat-card"><div class="stat-label">Revenue Month</div><div class="stat-value">${formatCurrency(data.revenueMonth||0)}</div><div class="stat-sub">${(data.pendingPayments||0)+' pending payments'}</div></div>
+      </div>
+      <div class="overview-grid">
+        <div class="card">
+          <h3>Revenue Overview</h3>
+          <div style="display:flex;align-items:flex-end;gap:8px;height:120px;padding:8px 0">
+            ${renderMiniChart(data.revenueHistory||[100,200,150,300,250,400,350])}
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:0 4px;font-size:10px;color:var(--text3)">
+            ${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<span>${d}</span>`).join('')}
+          </div>
+        </div>
+        <div class="card">
+          <h3>Platform Stats</h3>
+          <ul class="overview-list">
+            <li><span>Total Dramas</span><span>${data.totalDramas||0}</span></li>
+            <li><span>Active Providers</span><span>${data.activeProviders||0}/23</span></li>
+            <li><span>API Requests (24h)</span><span>${data.apiRequests24h||0}</span></li>
+            <li><span>Cache Hit Rate</span><span>${data.cacheHitRate||'0%'}</span></li>
+            <li><span>Avg Response Time</span><span>${data.avgResponseTime||'0ms'}</span></li>
+          </ul>
+        </div>
+      </div>
+    `;
+  }).catch(e => { el.innerHTML = `<div class="card"><p style="color:var(--red)">Error loading dashboard: ${e.message}</p></div>`; });
+}
+
+function renderMiniChart(data) {
+  const max = Math.max(...data, 1);
+  return data.map(v => `<div style="flex:1;background:var(--primary);height:${(v/max)*100}%;border-radius:4px 4px 0 0;min-height:4px;opacity:.8"></div>`).join('');
+}
+
+let usersPage = 1;
+let usersSearch = '';
+
+function loadUsers() {
+  const el = document.getElementById('pageUsers');
+  showLoading(el);
+  const params = new URLSearchParams({ page: usersPage, limit: 50 });
+  if(usersSearch) params.set('search', usersSearch);
+  api('/users?'+params).then(d => {
+    const data = d.data || d;
+    const users = Array.isArray(data) ? data : (data.users||[]);
+    const total = data.total || users.length;
+    const totalPages = Math.ceil(total/50) || 1;
+    el.innerHTML = `
+      <div class="toolbar">
+        <input type="text" placeholder="Cari username, email, id..." value="${usersSearch}" id="usersSearchInput" onkeyup="if(event.key==='Enter'){usersSearch=this.value;usersPage=1;loadUsers()}">
+        <button onclick="usersSearch=document.getElementById('usersSearchInput').value;usersPage=1;loadUsers()">Cari</button>
+        ${usersSearch ? '<button class="secondary" onclick="usersSearch=\'\';usersPage=1;loadUsers()">Reset</button>' : ''}
+        <span style="margin-left:auto;font-size:13px;color:var(--text2)">${total} total</span>
+      </div>
+      <div class="table-wrap card" style="padding:0">
+        <table>
+          <thead><tr>
+            <th>ID</th><th>Username</th><th>Telegram ID</th><th>VIP Status</th><th>VIP Until</th><th>Aksi</th>
+          </tr></thead>
+          <tbody>
+            ${users.length === 0 ? '<tr><td colspan="6" style="text-align:center;color:var(--text3);padding:30px">Tidak ada data user</td></tr>' : users.map(u => `
+              <tr>
+                <td>${u.id||u.user_id||'-'}</td>
+                <td><strong>${u.username||u.first_name||'N/A'}</strong></td>
+                <td>${u.telegram_id||u.telegramId||'-'}</td>
+                <td><span class="status-badge ${(u.vip_status||u.vipStatus||'inactive') === 'active' ? 'active' : 'inactive'}">${u.vip_status||u.vipStatus||'inactive'}</span></td>
+                <td>${formatDate(u.vip_expires_at||u.vipExpiresAt)}</td>
+                <td><button class="secondary" style="padding:4px 12px;font-size:12px" onclick="showUserDetail(${u.id||u.user_id})">Detail</button></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+      ${totalPages > 1 ? `
+      <div class="pagination">
+        <button ${usersPage<=1?'disabled':''} onclick="usersPage--;loadUsers()">&laquo;</button>
+        ${pages(totalPages, usersPage).map(p => p === '...' ? '<span style="color:var(--text3)">...</span>' : `<button class="${p===usersPage?'active':''}" onclick="usersPage=${p};loadUsers()">${p}</button>`).join('')}
+        <button ${usersPage>=totalPages?'disabled':''} onclick="usersPage++;loadUsers()">&raquo;</button>
+      </div>` : ''}
+    `;
+  }).catch(e => { el.innerHTML = `<div class="card"><p style="color:var(--red)">Error: ${e.message}</p></div>`; });
+}
+
+function pages(total, cur) {
+  const p = [];
+  if(total <= 7) { for(let i=1;i<=total;i++) p.push(i); return p; }
+  p.push(1);
+  if(cur > 3) p.push('...');
+  for(let i=Math.max(2,cur-1);i<=Math.min(total-1,cur+1);i++) p.push(i);
+  if(cur < total-2) p.push('...');
+  p.push(total);
+  return p;
+}
+
+function showUserDetail(id) {
+  const overlay = document.getElementById('modalOverlay');
+  document.getElementById('modalTitle').textContent = 'Loading...';
+  document.getElementById('modalBody').innerHTML = '<div class="loading-overlay"><div class="spinner"></div></div>';
+  document.getElementById('modalFooter').innerHTML = '';
+  overlay.classList.add('open');
+  api(`/users/${id}`).then(d => {
+    const u = d.data || d;
+    document.getElementById('modalTitle').textContent = `User Detail — ${u.username||u.first_name||'N/A'}`;
+    document.getElementById('modalBody').innerHTML = `
+      <div class="user-detail-grid">
+        <div class="detail-item"><div class="d-label">ID</div><div class="d-value">${u.id||u.user_id||'-'}</div></div>
+        <div class="detail-item"><div class="d-label">Telegram ID</div><div class="d-value">${u.telegram_id||u.telegramId||'-'}</div></div>
+        <div class="detail-item"><div class="d-label">Username</div><div class="d-value">${u.username||u.first_name||'-'}</div></div>
+        <div class="detail-item"><div class="d-label">First Name</div><div class="d-value">${u.first_name||'-'}</div></div>
+        <div class="detail-item"><div class="d-label">VIP Status</div><div class="d-value"><span class="status-badge ${(u.vip_status||u.vipStatus||'inactive')==='active'?'active':'inactive'}">${u.vip_status||u.vipStatus||'inactive'}</span></div></div>
+        <div class="detail-item"><div class="d-label">VIP Package</div><div class="d-value">${u.vip_package||u.vipPackage||'-'}</div></div>
+        <div class="detail-item"><div class="d-label">VIP Start</div><div class="d-value">${formatDate(u.vip_started_at||u.vipStartedAt)}</div></div>
+        <div class="detail-item"><div class="d-label">VIP Expires</div><div class="d-value">${formatDate(u.vip_expires_at||u.vipExpiresAt)}</div></div>
+        <div class="detail-item"><div class="d-label">Total Spent</div><div class="d-value">${formatCurrency(u.total_spent||u.totalSpent||0)}</div></div>
+        <div class="detail-item"><div class="d-label">Joined</div><div class="d-value">${formatDate(u.created_at||u.createdAt)}</div></div>
+        <div class="detail-item user-detail-full"><div class="d-label">Last Active</div><div class="d-value">${formatDate(u.last_active||u.lastActive)}</div></div>
+      </div>
+    `;
+    document.getElementById('modalFooter').innerHTML = `
+      <button class="btn-secondary" onclick="closeModal()">Tutup</button>
+      <button class="btn-primary" onclick="closeModal();navigate('Vip')">Kelola VIP</button>
+    `;
+  }).catch(e => {
+    document.getElementById('modalBody').innerHTML = `<p style="color:var(--red)">Error: ${e.message}</p>`;
+    document.getElementById('modalFooter').innerHTML = '<button class="btn-secondary" onclick="closeModal()">Tutup</button>';
+  });
+}
+
+let vipFilter = 'all';
+
+function loadVip() {
+  const el = document.getElementById('pageVip');
+  showLoading(el);
+  Promise.all([api('/vip-list'), api('/vip-expiring?days=7')]).then(([listData, expData]) => {
+    const list = Array.isArray(listData) ? listData : (listData.data||listData.users||[]);
+    const expiring = Array.isArray(expData) ? expData : (expData.data||expData.users||[]);
+    const filtered = vipFilter === 'expiring' ? expiring : (vipFilter === 'active' ? list.filter(u => (u.vip_status||u.vipStatus) === 'active') : list);
+    el.innerHTML = `
+      <div class="toolbar">
+        <select onchange="vipFilter=this.value;loadVip()">
+          <option value="all" ${vipFilter==='all'?'selected':''}>All VIP</option>
+          <option value="active" ${vipFilter==='active'?'selected':''}>Active Only</option>
+          <option value="expiring" ${vipFilter==='expiring'?'selected':''}>Expiring Soon (7d)</option>
+        </select>
+        <button onclick="showGrantVip()">+ Grant VIP</button>
+        <span style="margin-left:auto;font-size:13px;color:var(--text2)">${expiring.length} expiring soon</span>
+      </div>
+      <div class="table-wrap card" style="padding:0">
+        <table>
+          <thead><tr><th>User</th><th>Package</th><th>Status</th><th>Start</th><th>Expires</th><th>Aksi</th></tr></thead>
+          <tbody>
+            ${filtered.length === 0 ? '<tr><td colspan="6" style="text-align:center;color:var(--text3);padding:30px">Tidak ada data VIP</td></tr>' : filtered.map(u => {
+              const status = u.vip_status||u.vipStatus||'inactive';
+              const isExpiring = expiring.some(e => (e.id||e.user_id) === (u.id||u.user_id));
+              return `<tr>
+                <td><strong>${u.username||u.first_name||'N/A'}</strong> <span style="color:var(--text3);font-size:12px">#${u.id||u.user_id}</span></td>
+                <td>${u.vip_package||u.vipPackage||'-'}</td>
+                <td><span class="status-badge ${status==='active'?(isExpiring?'expiring':'active'):'inactive'}">${status}${isExpiring?' (expiring)':''}</span></td>
+                <td>${formatDate(u.vip_started_at||u.vipStartedAt)}</td>
+                <td>${formatDate(u.vip_expires_at||u.vipExpiresAt)}</td>
+                <td style="display:flex;gap:4px">
+                  ${status==='active' ? `<button class="secondary" style="padding:4px 8px;font-size:11px" onclick="showAddDays(${u.id||u.user_id})">+Days</button><button style="padding:4px 8px;font-size:11px;background:var(--red);color:#fff;border:none;border-radius:4px;cursor:pointer" onclick="revokeVip(${u.id||u.user_id})">Revoke</button>` : ''}
+                </td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }).catch(e => { el.innerHTML = `<div class="card"><p style="color:var(--red)">Error: ${e.message}</p></div>`; });
+}
+
+function showGrantVip() {
+  openFormModal('Grant VIP', `
+    <label>User ID</label>
+    <input type="number" id="grantUserId" placeholder="Telegram user ID">
+    <label>Package Type</label>
+    <select id="grantPackage">
+      <option value="weekly">Weekly (7 hari)</option>
+      <option value="monthly">Monthly (30 hari)</option>
+      <option value="quarterly">Quarterly (90 hari)</option>
+      <option value="yearly">Yearly (365 hari)</option>
+    </select>
+    <label>Additional Days</label>
+    <input type="number" id="grantDays" value="0" min="0" placeholder="extra days">
+    <label>Notes</label>
+    <input type="text" id="grantNotes" placeholder="optional notes">
+  `, [
+    { text:'Batal', class:'btn-secondary', action: closeModal },
+    { text:'Grant VIP', class:'btn-primary', action: () => {
+      const body = {
+        userId: parseInt(document.getElementById('grantUserId').value),
+        packageType: document.getElementById('grantPackage').value,
+        days: parseInt(document.getElementById('grantDays').value) || 0,
+        notes: document.getElementById('grantNotes').value,
+      };
+      if(!body.userId) return toast('User ID harus diisi', 'error');
+      api('/vip/grant', { method:'POST', body: JSON.stringify(body) }).then(() => {
+        toast('VIP granted successfully', 'success');
+        closeModal(); loadVip();
+      }).catch(e => toast(e.message, 'error'));
+    }},
+  ]);
+}
+
+function showAddDays(userId) {
+  openFormModal('Add VIP Days', `
+    <label>User ID</label>
+    <input type="number" id="addDaysUserId" value="${userId}" readonly>
+    <label>Additional Days</label>
+    <input type="number" id="addDaysCount" value="7" min="1" placeholder="number of days">
+    <label>Notes</label>
+    <input type="text" id="addDaysNotes" placeholder="optional">
+  `, [
+    { text:'Batal', class:'btn-secondary', action: closeModal },
+    { text:'Add Days', class:'btn-primary', action: () => {
+      const uid = parseInt(document.getElementById('addDaysUserId').value);
+      const days = parseInt(document.getElementById('addDaysCount').value);
+      if(!days || days < 1) return toast('Jumlah hari tidak valid', 'error');
+      api('/vip/grant', { method:'POST', body: JSON.stringify({
+        userId: uid,
+        packageType: 'custom',
+        days,
+        notes: document.getElementById('addDaysNotes').value,
+      })}).then(() => {
+        toast('Days added successfully', 'success');
+        closeModal(); loadVip();
+      }).catch(e => toast(e.message, 'error'));
+    }},
+  ]);
+}
+
+function revokeVip(userId) {
+  if(!confirm('Revoke VIP for user #'+userId+'?')) return;
+  api('/vip/revoke', { method:'POST', body: JSON.stringify({ userId }) })
+    .then(() => { toast('VIP revoked', 'success'); loadVip(); })
+    .catch(e => toast(e.message, 'error'));
+}
+
+let paymentsPage = 1;
+let paymentsFilter = '';
+
+function loadPayments() {
+  const el = document.getElementById('pagePayments');
+  showLoading(el);
+  const params = new URLSearchParams({ page: paymentsPage });
+  if(paymentsFilter) params.set('status', paymentsFilter);
+  api('/payments?'+params).then(d => {
+    const data = d.data || d;
+    const payments = Array.isArray(data) ? data : (data.payments||[]);
+    const total = data.total || payments.length;
+    const totalPages = Math.ceil(total/50) || 1;
+    el.innerHTML = `
+      <div class="toolbar">
+        <select onchange="paymentsFilter=this.value;paymentsPage=1;loadPayments()">
+          <option value="">All Status</option>
+          <option value="pending" ${paymentsFilter==='pending'?'selected':''}>Pending</option>
+          <option value="completed" ${paymentsFilter==='completed'?'selected':''}>Completed</option>
+          <option value="failed" ${paymentsFilter==='failed'?'selected':''}>Failed</option>
+          <option value="refunded" ${paymentsFilter==='refunded'?'selected':''}>Refunded</option>
+        </select>
+        <span style="margin-left:auto;font-size:13px;color:var(--text2)">${total} total</span>
+      </div>
+      <div class="table-wrap card" style="padding:0">
+        <table>
+          <thead><tr><th>ID</th><th>User</th><th>Amount</th><th>Package</th><th>Status</th><th>Date</th><th>Aksi</th></tr></thead>
+          <tbody>
+            ${payments.length === 0 ? '<tr><td colspan="7" style="text-align:center;color:var(--text3);padding:30px">Tidak ada data payment</td></tr>' : payments.map(p => `
+              <tr>
+                <td>#${p.id||p.payment_id||'-'}</td>
+                <td>${p.username||p.first_name||'User #'+(p.user_id||'')}</td>
+                <td>${formatCurrency(p.amount||0)}</td>
+                <td>${p.package_type||p.packageType||'-'}</td>
+                <td><span class="status-badge ${(p.status||'pending')}">${p.status||'pending'}</span></td>
+                <td>${formatDate(p.created_at||p.createdAt)}</td>
+                <td><button class="secondary" style="padding:4px 10px;font-size:11px" onclick="showPaymentDetail(${p.id||p.payment_id})">Detail</button></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+      ${totalPages > 1 ? `
+      <div class="pagination">
+        <button ${paymentsPage<=1?'disabled':''} onclick="paymentsPage--;loadPayments()">&laquo;</button>
+        ${pages(totalPages, paymentsPage).map(p => p === '...' ? '<span style="color:var(--text3)">...</span>' : `<button class="${p===paymentsPage?'active':''}" onclick="paymentsPage=${p};loadPayments()">${p}</button>`).join('')}
+        <button ${paymentsPage>=totalPages?'disabled':''} onclick="paymentsPage++;loadPayments()">&raquo;</button>
+      </div>` : ''}
+    `;
+  }).catch(e => { el.innerHTML = `<div class="card"><p style="color:var(--red)">Error: ${e.message}</p></div>`; });
+}
+
+function showPaymentDetail(id) {
+  openFormModal(`Payment #${id}`, '<div class="loading-overlay"><div class="spinner"></div></div>', []);
+  api('/payments?limit=1').then(d => {
+    const payments = Array.isArray(d) ? d : (d.data?.payments||d.payments||[]);
+    const p = payments.find(x => (x.id||x.payment_id) == id) || {};
+    document.getElementById('modalTitle').textContent = `Payment #${id}`;
+    document.getElementById('modalBody').innerHTML = `
+      <div class="user-detail-grid" style="grid-template-columns:1fr 1fr">
+        <div class="detail-item"><div class="d-label">ID</div><div class="d-value">#${p.id||p.payment_id||id}</div></div>
+        <div class="detail-item"><div class="d-label">User ID</div><div class="d-value">${p.user_id||'-'}</div></div>
+        <div class="detail-item"><div class="d-label">Username</div><div class="d-value">${p.username||p.first_name||'-'}</div></div>
+        <div class="detail-item"><div class="d-label">Amount</div><div class="d-value">${formatCurrency(p.amount||0)}</div></div>
+        <div class="detail-item"><div class="d-label">Package</div><div class="d-value">${p.package_type||p.packageType||'-'}</div></div>
+        <div class="detail-item"><div class="d-label">Status</div><div class="d-value"><span class="status-badge ${p.status||'pending'}">${p.status||'pending'}</span></div></div>
+        <div class="detail-item"><div class="d-label">Method</div><div class="d-value">${p.payment_method||p.paymentMethod||'-'}</div></div>
+        <div class="detail-item"><div class="d-label">Channel</div><div class="d-value">${p.channel||p.paymentChannel||'-'}</div></div>
+        <div class="detail-item"><div class="d-label">Created</div><div class="d-value">${formatDate(p.created_at||p.createdAt)}</div></div>
+        <div class="detail-item"><div class="d-label">Paid At</div><div class="d-value">${formatDate(p.paid_at||p.paidAt)}</div></div>
+        <div class="detail-item user-detail-full"><div class="d-label">Notes</div><div class="d-value">${p.notes||p.notes||'-'}</div></div>
+      </div>
+    `;
+    document.getElementById('modalFooter').innerHTML = '<button class="btn-secondary" onclick="closeModal()">Tutup</button>';
+  }).catch(() => {
+    document.getElementById('modalBody').innerHTML = '<p>Detail tidak tersedia</p>';
+    document.getElementById('modalFooter').innerHTML = '<button class="btn-secondary" onclick="closeModal()">Tutup</button>';
+  });
+}
+
+function loadProviders() {
+  const el = document.getElementById('pageProviders');
+  showLoading(el);
+  api('/provider-health').then(d => {
+    const data = d.data || d;
+    const providers = Array.isArray(data) ? data : (data.providers||[]);
+    el.innerHTML = `
+      <div class="toolbar">
+        <span style="font-size:13px;color:var(--text2)">${providers.filter(p => (p.status||'down') === 'up').length}/${providers.length} providers online</span>
+        <button class="secondary" onclick="loadProviders()">&#8635; Refresh</button>
+      </div>
+      <div class="providers-grid">
+        ${providers.length === 0 ? '<p style="color:var(--text3);grid-column:1/-1">No provider data available</p>' : providers.map(p => {
+          const status = p.status || 'unknown';
+          const indicator = status === 'up' ? 'green' : (status === 'degraded' ? 'yellow' : 'red');
+          return `<div class="provider-card">
+            <div class="p-name">
+              <span>${p.name||p.provider||'Unknown'}</span>
+              <span class="p-indicator ${indicator}"></span>
+            </div>
+            <div class="p-meta">${p.base_url||p.baseUrl||p.endpoint||'-'}</div>
+            <div class="p-latency">${p.latency||p.latencyMs ? (p.latency||p.latencyMs)+'ms' : '-'} | ${p.cache_size||p.cacheSize||'0'} cached</div>
+            ${p.last_error ? `<div class="p-error">${p.last_error}</div>` : ''}
+            <button class="p-clear-btn" onclick="clearProviderCache('${p.name||p.provider||''}')">Clear Cache</button>
+          </div>`;
+        }).join('')}
+      </div>
+    `;
+  }).catch(e => { el.innerHTML = `<div class="card"><p style="color:var(--red)">Error: ${e.message}</p></div>`; });
+}
+
+function clearProviderCache(provider) {
+  if(!confirm(`Clear cache for ${provider}?`)) return;
+  api('/cache/clear', { method:'POST', body: JSON.stringify({ provider, endpoint:'all' }) })
+    .then(() => toast(`Cache cleared for ${provider}`, 'success'))
+    .catch(e => toast(e.message, 'error'));
+}
+
+function loadBroadcast() {
+  const el = document.getElementById('pageBroadcast');
+  el.innerHTML = `
+    <div class="card broadcast-form">
+      <h3>Compose Broadcast Message</h3>
+      <label style="font-size:13px;color:var(--text2);margin-bottom:4px;display:block">Title</label>
+      <input type="text" id="broadcastTitle" placeholder="Message title" style="width:100%;padding:9px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-size:13px;outline:none;margin-bottom:12px">
+      <label style="font-size:13px;color:var(--text2);margin-bottom:4px;display:block">Message Body</label>
+      <textarea id="broadcastBody" placeholder="Write your broadcast message here..." onkeyup="document.getElementById('charCount').textContent=this.value.length"></textarea>
+      <div class="char-count">Chars: <span id="charCount">0</span></div>
+      <div class="btn-row">
+        <button class="btn-preview" onclick="previewBroadcast()">Preview</button>
+        <button class="btn-send" onclick="sendBroadcast()">Send to All Users</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Broadcast History</h3>
+      <div class="table-wrap" style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Title</th><th>Date</th><th>Recipients</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td colspan="4" style="text-align:center;color:var(--text3)">No broadcast history</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function previewBroadcast() {
+  const title = document.getElementById('broadcastTitle').value || '(no title)';
+  const body = document.getElementById('broadcastBody').value || '(empty)';
+  document.getElementById('modalTitle').textContent = 'Broadcast Preview';
+  document.getElementById('modalBody').innerHTML = `
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:16px">
+      <div style="font-size:15px;font-weight:600;margin-bottom:8px">${title}</div>
+      <div style="font-size:13px;color:var(--text2);white-space:pre-wrap">${body}</div>
+    </div>
+    <p style="color:var(--text3);font-size:13px;margin-top:12px">This message will be sent to all registered users via Telegram.</p>
+  `;
+  document.getElementById('modalFooter').innerHTML = '<button class="btn-secondary" onclick="closeModal()">Close</button>';
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function sendBroadcast() {
+  const title = document.getElementById('broadcastTitle').value.trim();
+  const body = document.getElementById('broadcastBody').value.trim();
+  if(!title || !body) return toast('Title and body must be filled', 'error');
+  if(!confirm(`Send broadcast to all users?\n\nTitle: ${title}`)) return;
+  api('/broadcast', { method:'POST', body: JSON.stringify({ title, body }) })
+    .then(() => {
+      toast('Broadcast sent successfully', 'success');
+      document.getElementById('broadcastTitle').value = '';
+      document.getElementById('broadcastBody').value = '';
+      document.getElementById('charCount').textContent = '0';
+    })
+    .catch(e => toast(e.message, 'error'));
+}
+
+function loadAnalytics() {
+  const el = document.getElementById('pageAnalytics');
+  showLoading(el);
+  api('/analytics?range=7d').then(d => {
+    const data = d.data || d;
+    el.innerHTML = `
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Total Views (7d)</div><div class="stat-value">${data.totalViews||data.views||'0'}</div></div>
+        <div class="stat-card"><div class="stat-label">Unique Users (7d)</div><div class="stat-value">${data.uniqueUsers||data.users||'0'}</div></div>
+        <div class="stat-card"><div class="stat-label">Avg Watch Time</div><div class="stat-value">${data.avgWatchTime||'0s'}</div></div>
+        <div class="stat-card"><div class="stat-label">Conversion Rate</div><div class="stat-value">${data.conversionRate||'0%'}</div></div>
+      </div>
+      <div class="chart-grid">
+        <div class="card">
+          <h3>Daily Active Users</h3>
+          <div style="height:180px;display:flex;align-items:flex-end;gap:8px;padding:16px 4px 0">
+            ${renderMiniChart(data.dauHistory||[30,45,38,52,48,65,55])}
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-top:4px">
+            ${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<span>${d}</span>`).join('')}
+          </div>
+        </div>
+        <div class="card">
+          <h3>Revenue (7 Days)</h3>
+          <div style="height:180px;display:flex;align-items:flex-end;gap:8px;padding:16px 4px 0">
+            ${renderMiniChart(data.revenueHistory||[500,800,600,1200,900,1500,1100])}
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-top:4px">
+            ${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<span>${d}</span>`).join('')}
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Top Dramas (7d)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Rank</th><th>Drama</th><th>Views</th><th>Unique Users</th><th>Revenue</th></tr></thead>
+            <tbody>
+              ${(data.topDramas||[]).length === 0 ? '<tr><td colspan="5" style="text-align:center;color:var(--text3)">No data</td></tr>' : data.topDramas.slice(0,10).map((d,i) => `
+                <tr><td>${i+1}</td><td>${d.title||d.name||'Drama #'+(d.id||'')}</td><td>${d.views||0}</td><td>${d.uniqueUsers||d.users||0}</td><td>${formatCurrency(d.revenue||0)}</td></tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }).catch(e => { el.innerHTML = `<div class="card"><p style="color:var(--red)">Error: ${e.message}</p></div>`; });
+}
+
+function loadCache() {
+  const el = document.getElementById('pageCache');
+  showLoading(el);
+  api('/provider-health').then(d => {
+    const data = d.data || d;
+    const providers = Array.isArray(data) ? data : (data.providers||[]);
+    const providerNames = providers.map(p => p.name||p.provider||'Unknown').filter(Boolean);
+    el.innerHTML = `
+      <div class="toolbar">
+        <button onclick="clearAllCache()">Clear All Cache</button>
+      </div>
+      <div class="cache-grid">
+        <div class="cache-card">
+          <div class="c-name">&#9733; All Providers</div>
+          <div class="c-desc">Clear entire cache</div>
+          <button class="c-clear-all" onclick="clearAllCache()">Clear All</button>
+        </div>
+        ${providerNames.map(name => `
+          <div class="cache-card">
+            <div class="c-name">${name}</div>
+            <div class="c-desc">Provider cache</div>
+            <button onclick="clearProviderCache('${name}')">Clear</button>
+          </div>
+        `).join('')}
+        <div class="cache-card">
+          <div class="c-name">Stream Cache</div>
+          <div class="c-desc">Video stream cache</div>
+          <button onclick="clearEndpointCache('stream')">Clear</button>
+        </div>
+        <div class="cache-card">
+          <div class="c-name">Search Cache</div>
+          <div class="c-desc">Search results</div>
+          <button onclick="clearEndpointCache('search')">Clear</button>
+        </div>
+      </div>
+    `;
+  }).catch(e => { el.innerHTML = `<div class="card"><p style="color:var(--red)">Error: ${e.message}</p></div>`; });
+}
+
+function clearAllCache() {
+  if(!confirm('Clear ALL cache? This may temporarily increase load on providers.')) return;
+  api('/cache/clear', { method:'POST', body: JSON.stringify({ provider:'all', endpoint:'all' }) })
+    .then(() => { toast('All cache cleared', 'success'); loadCache(); })
+    .catch(e => toast(e.message, 'error'));
+}
+
+function clearEndpointCache(endpoint) {
+  api('/cache/clear', { method:'POST', body: JSON.stringify({ provider:'all', endpoint }) })
+    .then(() => toast(`Cache cleared: ${endpoint}`, 'success'))
+    .catch(e => toast(e.message, 'error'));
+}
+
+function loadLogs() {
+  const el = document.getElementById('pageLogs');
+  showLoading(el);
+  api('/error-logs').then(d => {
+    const data = d.data || d;
+    const logs = Array.isArray(data) ? data : (data.logs||data.errors||[]);
+    el.innerHTML = `
+      <div class="toolbar">
+        <span style="font-size:13px;color:var(--text2)">${logs.length} errors</span>
+        <button class="secondary" onclick="loadLogs()">&#8635; Refresh</button>
+      </div>
+      <div class="card" style="padding:0">
+        <div class="logs-container" id="logsContainer">
+          ${logs.length === 0 ? '<div style="text-align:center;color:var(--text3);padding:20px">No error logs</div>' : logs.map(l => {
+            const lvl = (l.level||'info').toLowerCase();
+            const time = formatDate(l.timestamp||l.time||l.created_at);
+            return `<div class="log-entry">
+              <span class="log-time">${time}</span>
+              <span class="log-lvl ${lvl}">${lvl}</span>
+              <span class="log-msg">${l.message||l.msg||l.error||JSON.stringify(l)}</span>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }).catch(e => { el.innerHTML = `<div class="card"><p style="color:var(--red)">Error: ${e.message}</p></div>`; });
+}
+
+/* Modal helpers */
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
+function openFormModal(title, bodyHtml, buttons) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').innerHTML = bodyHtml;
+  document.getElementById('modalFooter').innerHTML = buttons.map(b =>
+    `<button class="${b.class}" onclick="(${b.action.toString()})()">${b.text}</button>`
+  ).join('');
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+/* Bootstrap */
+document.addEventListener('DOMContentLoaded', () => {
+  const saved = localStorage.getItem('isplay_admin_token');
+  if(saved) {
+    TOKEN = saved;
+    api('/dashboard').then(data => {
+      enterApp(data);
+    }).catch(() => {
+      localStorage.removeItem('isplay_admin_token');
+      TOKEN = '';
+    });
+  }
+  document.getElementById('tokenInput').addEventListener('keydown', e => {
+    if(e.key === 'Enter') handleLogin();
+  });
+});
+</script>
+</body>
+</html>

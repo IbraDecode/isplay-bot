@@ -1,0 +1,8 @@
+{
+  "name": "isplay-web",
+  "version": "1.0.0",
+  "description": "ISPLAY Mini Apps Frontend",
+  "scripts": {
+    "start": "npx serve . -p 5173 --cors"
+  }
+}
